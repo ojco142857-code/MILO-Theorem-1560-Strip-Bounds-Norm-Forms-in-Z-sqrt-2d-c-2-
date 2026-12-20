@@ -1,0 +1,27 @@
+﻿VERIFICACION FORMAL FINAL EN LEAN 4.36.0 + MATHLIB
+Teorema #1560 de MILO (hipotenusa_no_cuadrada_parametrizacion_norma_y_franja_c2_8_162)
+Fecha local (Honda, Tolima): 2026-12-20 11:27:07
+Modo de ejecucion: serie (LEAN_NUM_THREADS=1, -j 1)
+EXIT_CODE_1 (Teorema1560HipotenusaNoCuadrada.lean): 0
+EXIT_CODE_2 (Teorema1560HipotenusaNoCuadradaVerificado.lean): 0
+Errores: 0 | Advertencias: 0 | sorry: 0 | sorryAx: 0 | native_decide: 0
+Axiomas reportados (#print axioms): exclusivamente axiomas estandar de Lean 4
+LEAN_ACTIVOS: 0
+
+'CuadradosMagicos3x3.Nivel3.Seccion8_162.hipotenusa_no_cuadrada_parametrizacion_norma_y_franja_c2_8_162' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Teorema1560HipotenusaNoCuadradaVerificado.optimalidad_cotas_53_y_185_y_salto_y5' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Teorema1560HipotenusaNoCuadradaVerificado.refinamiento_sin_no3_para_53_y_185' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Teorema1560HipotenusaNoCuadradaVerificado.necesidad_hipotesis_teorema_1560' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Teorema1560HipotenusaNoCuadradaVerificado.producto_normas_Zsqrt2d_y_testigos_gaussianos_1560' depends on axioms: [propext,
+ Quot.sound]
+'Teorema1560HipotenusaNoCuadradaVerificado.teorema_1560_maestro' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

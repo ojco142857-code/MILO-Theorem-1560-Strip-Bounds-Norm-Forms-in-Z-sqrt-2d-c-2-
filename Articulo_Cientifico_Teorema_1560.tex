@@ -1,0 +1,177 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\title{\textbf{Hipotenusa no cuadrada en $c = 2$: cotas estrictas en la franja $u < v < 2u$, salto $y \ge 5$ y formas de norma en $\mathbb{Z}[\sqrt{2d}]$}\\[0.4em]
+\large Teorema \#1560 del \'Indice Maestro de MILO (\path{hipotenusa_no_cuadrada_parametrizacion_norma_y_franja_c2_8_162})}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{20 de diciembre de 2026 (Honda, Tolima)}
+
+\makeatletter
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{table}%
+  \par\smallskip\noindent\parbox{\textwidth}{\centering\small\textbf{Tabla \thetable:} #1}\par\medskip
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el marco del problema abierto de los cuadrados m\'agicos $3 \times 3$ de nueve cuadrados perfectos enteros estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas m\'agicas iguales y primitividad), se presenta el desarrollo completo y la verificaci\'on formal en Lean~4.36.0 + Mathlib del \textbf{Teorema \#1560 de MILO} (Secci\'on~8.162). El resultado aborda la rama de hipotenusa no cuadrada $H = (u + \delta)^2 + \delta^2 = d y^2$ asociada a un soporte compuesto impar $D = u v$ ($v = u + 2\delta$, $\delta > 0$ par) en el caso $c = 2$. En su primera parte se prueban cotas inferiores cuadr\'aticas exactas en la franja $u < v < 2u$: $H \ge 10\delta^2 + 6\delta + 1 \ge 53$, el salto forzado $y \ge 5$ y $H \ge 25 d$ cuando $d < 53$, y el fortalecimiento $H \ge 185$ junto con $d < 185 \implies y \ge 5 \land H \ge 25 d$ bajo $4 \mid \delta$. En su segunda parte se establecen las identidades exactas de parametrizaci\'on gaussiana $H = (a^2 + b^2)(s^2 + t^2)^2$ y su traducci\'on a dos formas de norma de discriminante $8 d$ en $\mathbb{Z}[\sqrt{2d}]$. Como extensi\'on estructural se demuestran la optimalidad exacta de los umbrales $53$, $185$, $125$ y $1025$, un refinamiento que elimina la hip\'otesis $3 \nmid y$ para los umbrales fijos $53$ y $185$, la necesidad estricta de las hip\'otesis mediante testigos aritm\'eticos y el producto multiplicativo de normas para $D = u v$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados m\'agicos $3 \times 3$ de cuadrados, hipotenusa no cuadrada, parametrizaci\'on gaussiana, formas de norma en $\mathbb{Z}[\sqrt{2d}]$, franja $u < v < 2u$, Lean~4.36.0, Mathlib, Proyecto MILO.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema de los cuadrados m\'agicos $3 \times 3$ de cuadrados perfectos exige determinar si existe una matriz entera $3 \times 3$ de nueve cuadrados estrictamente positivos $+z^2 > 0$ ($z \in \mathbb{Z}_{>0}$), distintos dos a dos y primitivos ($\gcd = 1$), cuyas ocho l\'ineas (tres filas, tres columnas y dos diagonales) sumen $3 E$, donde $E$ es el cuadrado central. La literatura cl\'asica sobre progresiones aritm\'eticas de cuadrados, curvas el\'ipticas asociadas y obstrucciones diof\'anticas comprende los trabajos de Bremner~\cite{bremner}, Cain~\cite{cain}, Rome y Yamagishi~\cite{romeyamagishi} y Auel y Singer~\cite{auelsinger}.
+
+En el Proyecto MILO, la clasificaci\'on por el n\'umero de factores primos distintos $\omega(E)$ del centro cuadrado cerr\'o incondicionalmente los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$), y organiza el ataque al nivel triprimo $N_3$ ($\omega(E) = 3$) mediante reducciones diof\'anticas y gaussianas formalizadas en Lean~4.36.0 + Mathlib. Dentro de la rama $c = 2$ de la Secci\'on~8.162, el an\'alisis del soporte compuesto impar $D = u v$ ($v = u + 2\delta$, $\delta > 0$ par) conduce a la hipotenusa
+\[
+H = (u + \delta)^2 + \delta^2 = d y^2,
+\]
+donde $d$ absorbe la parte libre de cuadrados (o un factor auxiliar impar congruente con $1 \pmod 4$) e $y$ recoge la parte cuadrada. Cuando $d > 1$, la hipotenusa $H$ es no cuadrada y el control del tama\~no de $H$ y de la factorizaci\'on de $u$ y $v$ exige combinar cotas en la franja $u < v < 2u$ con formas de norma en el anillo cuadr\'atico real $\mathbb{Z}[\sqrt{2d}]$.
+
+\medskip
+\noindent\textbf{Enunciado formal del Teorema \#1560 (\path{hipotenusa_no_cuadrada_parametrizacion_norma_y_franja_c2_8_162}).}
+\begin{enumerate}
+\item \emph{Cotas en la franja $u < v < 2u$ y salto $y \ge 5$:} Para todos los naturales $u, v, \delta, H, d, y \in \mathbb{N}$ tales que $u > 0$, $\delta > 0$, $u \equiv 1 \pmod 2$, $2 \mid \delta$, $v = u + 2\delta$, $v < 2u$, $H = (u + \delta)^2 + \delta^2 = d y^2$, $y \equiv 1 \pmod 2$ y $3 \nmid y$, se verifican simult\'aneamente:
+\begin{align*}
+10\delta^2 + 6\delta + 1 \le H, \qquad & 53 \le H, \qquad (y = 1 \implies 53 \le d), \\
+(d < 53 \implies 5 \le y \land 25 d \le H), \qquad & (d < 10\delta^2 + 6\delta + 1 \implies 5 \le y \land 25 d \le H),
+\end{align*}
+y si adem\'as $4 \mid \delta$, entonces
+\[
+185 \le H, \qquad (y = 1 \implies 185 \le d), \qquad (d < 185 \implies 5 \le y \land 25 d \le H).
+\]
+\item \emph{Parametrizaci\'on gaussiana y formas de norma en $\mathbb{Z}[\sqrt{2d}]$:} Para todos los enteros $a, b, s, t \in \mathbb{Z}$, poniendo $d = a^2 + b^2$, $X = s^2 - t^2$, $Y = 2 s t$, $y = s^2 + t^2$, $u_\delta = a X - b Y$, $\delta = b X + a Y$, $u = u_\delta - \delta$ y $v = u_\delta + \delta$, se satisfacen exactamente:
+\begin{align*}
+u_\delta^2 + \delta^2 &= d y^2, \qquad u^2 + v^2 = 2 d y^2, \qquad v^2 - u^2 = 4 \delta u_\delta, \\
+(a - b) u &= \bigl((a - b) s - (a + b) t\bigr)^2 - 2 d t^2, \\
+(a + b) v &= \bigl((a + b) s + (a - b) t\bigr)^2 - 2 d t^2.
+\end{align*}
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema~\#1560 y sus cuatro motores estructurales certifican incondicionalmente las cotas inferiores cuadr\'aticas y constantes ($53$ y $185$) en la franja $u < v < 2u$, el salto forzado $y \ge 5$, el refinamiento sin la hip\'otesis $3 \nmid y$ para $53$ y $185$, la necesidad estricta de las hip\'otesis y las identidades exactas de norma en $\mathbb{Z}[\sqrt{2d}]$ para $u$, $v$ y $D = uv$. Este teorema \emph{no} cierra por s\'i solo la totalidad de la rama $c = 2$, ni el cierre global de $N_3$, ni el problema $9/9$ con $\omega(E) \ge 4$, los cuales permanecen abiertos como objetivos globales del proyecto.
+
+\section{Mecanismo aritm\'etico en la franja $u < v < 2u$ y refinamiento}
+
+La desigualdad de franja $v < 2u$ junto con $v = u + 2\delta$ equivale a $u > 2\delta$. Al ser $u$ un entero impar y $2\delta$ par, la diferencia $u - 2\delta$ es impar y positiva, por lo que $u \ge 2\delta + 1$. De aqu\'i sigue inmediatamente $u + \delta \ge 3\delta + 1$ y, elevando al cuadrado:
+\[
+H = (u + \delta)^2 + \delta^2 \ge (3\delta + 1)^2 + \delta^2 = 10\delta^2 + 6\delta + 1.
+\]
+Puesto que $\delta > 0$ es par, se tiene $\delta \ge 2$, lo cual produce $H \ge 10 \cdot 4 + 6 \cdot 2 + 1 = 53$. Si adem\'as $4 \mid \delta$, entonces $\delta \ge 4$ y $H \ge 10 \cdot 16 + 6 \cdot 4 + 1 = 185$.
+
+En la ecuaci\'on $H = d y^2$, si $d < B$ para cualquier cota inferior certificada $B \le H$ (en particular $B \in \{53, 185, 10\delta^2 + 6\delta + 1\}$), entonces $y$ no puede ser $0$ ni $1$ (pues $d \cdot 1^2 = d < B \le H$). Como $y$ es impar y $3 \nmid y$, quedan descartados $y = 2, 3, 4$, forzando $y \ge 5$ y por tanto $H = d y^2 \ge 25 d$.
+
+\medskip
+\noindent\textbf{Motor 2 (Refinamiento sin $3 \nmid y$ para $53$ y $185$).}
+Un an\'alisis m\'odulo $3$ de $H = (u + \delta)^2 + \delta^2$ revela un fen\'omeno sorprendente formalizado en \path{refinamiento_sin_no3_para_53_y_185}: si $3 \mid y$, entonces $9 \mid H$, y dado que los cuadrados m\'odulo $3$ solo toman valores en $\{0, 1\}$, la suma de dos cuadrados es m\'ultiplo de $3$ si y solo si ambos sumandos son m\'ultiplos de $3$. Luego $3 \mid \delta$ y $3 \mid (u + \delta)$, de donde $3 \mid u$. Combinado con $2 \mid \delta$ esto impone $6 \mid \delta$ ($\delta \ge 6$), y combinado con $u \ge 2\delta + 1 \ge 13$ e imparidad impone $u \ge 15$ (el menor m\'ultiplo impar de $3$ mayor o igual que $13$). Por tanto $u + \delta \ge 21$ y
+\[
+H = (u + \delta)^2 + \delta^2 \ge 21^2 + 6^2 = 441 + 36 = 477 = 53 \cdot 3^2.
+\]
+Si $y = 3$, resulta $d = H / 9 \ge 53$, lo cual hace imposible $d < 53$. An\'alogamente, cuando $4 \mid \delta$ y $3 \mid y$, se obtiene $12 \mid \delta$ ($\delta \ge 12$), $u \ge 27$ (m\'ultiplo impar de $3$ mayor o igual que $25$), $u + \delta \ge 39$ y
+\[
+H \ge 39^2 + 12^2 = 1521 + 144 = 1665 = 185 \cdot 3^2 \implies d \ge 185.
+\]
+En consecuencia, para los umbrales fijos $53$ y $185$, la conclusi\'on $5 \le y \land 25 d \le H$ vale \emph{sin} suponer $3 \nmid y$.
+
+\section{Parametrizaci\'on gaussiana y formas de norma en $\mathbb{Z}[\sqrt{2d}]$}
+
+En el anillo de enteros gaussianos $\mathbb{Z}[i]$, la representaci\'on $H = d y^2$ con $d = a^2 + b^2 = N(a + b i)$ e $y = s^2 + t^2 = N(s + t i)$ se levanta multiplicativamente mediante
+\[
+(a + b i)(s + t i)^2 = (a + b i)(X + Y i) = (a X - b Y) + (b X + a Y) i = u_\delta + \delta i,
+\]
+donde $X = s^2 - t^2$ e $Y = 2 s t$. La multiplicatividad de la norma garantiza $u_\delta^2 + \delta^2 = d y^2$. Al definir $u = u_\delta - \delta$ y $v = u_\delta + \delta$, la identidad del paralelogramo produce $u^2 + v^2 = 2(u_\delta^2 + \delta^2) = 2 d y^2$ y la diferencia de cuadrados da $v^2 - u^2 = 4 \delta u_\delta$.
+
+El aporte algebraico decisivo de la Parte~(2) consiste en reescribir $(a - b) u$ y $(a + b) v$ como \emph{normas exactas de discriminante $8d$} en el orden cuadr\'atico $\mathbb{Z}[\sqrt{2d}]$:
+\begin{align*}
+A_1 &= (a - b) s - (a + b) t, & (a - b) u &= A_1^2 - 2 d t^2 = N_{\mathbb{Q}(\sqrt{2d})/\mathbb{Q}}\bigl(A_1 + t\sqrt{2d}\bigr), \\
+A_2 &= (a + b) s + (a - b) t, & (a + b) v &= A_2^2 - 2 d t^2 = N_{\mathbb{Q}(\sqrt{2d})/\mathbb{Q}}\bigl(A_2 + t\sqrt{2d}\bigr).
+\end{align*}
+Al multiplicar ambas igualdades en $\mathbb{Z}[\sqrt{2d}]$ (Motor~4, \path{producto_normas_Zsqrt2d_y_testigos_gaussianos_1560}), se obtienen dos representaciones exactas de norma para el soporte compuesto $D = u v$:
+\begin{align*}
+(a^2 - b^2)\, u v &= (A_1 A_2 + 2 d t^2)^2 - 2 d\, \bigl(t (A_1 + A_2)\bigr)^2 \\
+&= (A_1 A_2 - 2 d t^2)^2 - 2 d\, \bigl(t (A_1 - A_2)\bigr)^2.
+\end{align*}
+Estas identidades acoplan directamente los factores primos del soporte $D = uv$ con el car\'acter cuadr\'atico de $2d$ y reducen el descenso sobre $y = s^2 + t^2$ a ecuaciones de norma en $\mathbb{Z}[\sqrt{2d}]$.
+
+\section{Optimalidad, necesidad de hip\'otesis y testigos exactos}
+
+La Tabla~\ref{tab:testigos1560} resume los testigos aritm\'eticos exactos certificados en Lean~4.36.0 y verificados independientemente en SymPy (\path{PRUEBAS/verificar_teorema_1560_sympy.py}, `390` pares $(u, \delta)$ en la franja comprobados sin excepci\'on).
+
+\begin{center}
+\small
+\begin{tabular}{|l|c|c|c|c|l|}
+\hline
+\textbf{Funci\'on del testigo} & $(u, v, \delta)$ & $H$ & $(d, y)$ & $(a, b, s, t)$ & \textbf{Propiedad certificada} \\
+\hline
+Optimalidad $53$ & $(5, 9, 2)$ & $53$ & $(53, 1)$ & $(7, 2, 1, 0)$ & $H = 10\delta^2 + 6\delta + 1 = 53$ \\
+Optimalidad $185$ ($4 \mid \delta$) & $(9, 17, 4)$ & $185$ & $(185, 1)$ & $(13, 4, 1, 0)$ & $H = 10\delta^2 + 6\delta + 1 = 185$ \\
+Salto exacto $y = 5$ & $(9, 13, 2)$ & $125$ & $(5, 5)$ & $(1, 2, 2, -1)$ & $d < 53$, $25 d = H = 125$ \\
+Salto $y = 5$ ($4 \mid \delta$) & $(23, 39, 8)$ & $1025$ & $(41, 5)$ & --- & $d < 185$, $25 d = H = 1025$ \\
+Necesidad de $v < 2u$ & $(1, 5, 2)$ & $13$ & $(13, 1)$ & $(3, 2, 1, 0)$ & $v > 2u$, $H = 13 < 53$ \\
+Necesidad de $3 \nmid y$ & $(15, 27, 6)$ & $477$ & $(53, 3)$ & --- & $53 < 397$, $y = 3 < 5$ \\
+\hline
+\end{tabular}
+\tablacaption{Testigos exactos de optimalidad, instanciaci\'on gaussiana y necesidad de hip\'otesis del Teorema~\#1560.}
+\label{tab:testigos1560}
+\end{center}
+
+El \'ultimo testigo merece atenci\'on especial: en $(15, 27, 6)$, el valor $d = 53$ est\'a estrictamente por debajo de la cota cuadr\'atica $10 \cdot 6^2 + 6 \cdot 6 + 1 = 397$, pero $y = 3 < 5$ y $25 d = 1325 > 477 = H$. Ello prueba que, aunque $3 \nmid y$ es eliminable para los umbrales fijos $53$ y $185$, es \emph{estrictamente necesaria} para la cota cuadr\'atica general $d < 10\delta^2 + 6\delta + 1 \implies 5 \le y \land 25 d \le H$.
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+La compilaci\'on en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) de los dos archivos del paquete concluy\'o con \path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}, $0$ errores, $0$ advertencias, $0$ \path{sorry}, $0$ \path{sorryAx} y sin \path{native_decide}. La Tabla~\ref{tab:lean1560} detalla cada declaraci\'on y los axiomas reportados por \path{#print axioms}.
+
+\begin{center}
+\small
+\begin{tabular}{|p{5.2cm}|p{5.6cm}|p{3.4cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Contenido matem\'atico} & \textbf{Axiomas} \\
+\hline
+\path{hipotenusa_no_cuadrada_parametrizacion_norma_y_franja_c2_8_162} & Enunciado oficial del Teorema \#1560 (franja, saltos y normas en $\mathbb{Z}[\sqrt{2d}]$). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{optimalidad_cotas_53_y_185_y_salto_y5} & Saturaci\'on exacta de $53$, $185$, $125$ y $1025$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{refinamiento_sin_no3_para_53_y_185} & Eliminaci\'on de $3 \nmid y$ para $d < 53$ y $4 \mid \delta \to d < 185$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{necesidad_hipotesis_teorema_1560} & Necesidad de $v < 2u$ ($H = 13$) y de $3 \nmid y$ en la cota cuadr\'atica ($H = 477$). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{producto_normas_Zsqrt2d_y_testigos_gaussianos_1560} & Producto de normas para $D = u v$ y testigos gaussianos de $53, 125, 185$. & \path{propext}, \path{Quot.sound} \\
+\hline
+\path{teorema_1560_maestro} & S\'intesis unificada del Teorema \#1560 y el refinamiento. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+\tablacaption{Correspondencia formal en Lean~4.36.0 + Mathlib para el Teorema~\#1560.}
+\label{tab:lean1560}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner} A. Bremner, \emph{On squares of squares}, Acta Arithmetica 88 (1999), 289--297.
+\bibitem{cain} A. J. Cain, \emph{Three-by-three magic squares of squares}, manuscrito de referencia sobre el problema $9/9$.
+\bibitem{romeyamagishi} N. Rome y S. Yamagishi, \emph{On the $3 \times 3$ magic square of squares problem}, prepublicaci\'on aritm\'etica sobre configuraciones de cuadrados.
+\bibitem{auelsinger} A. Auel y D. Singer, \emph{Arithmetic geometry of $3 \times 3$ magic squares of squares}, an\'alisis geom\'etrico de variedades asociadas.
+\bibitem{milo_fuente} Proyecto MILO, \path{FORMAL_N3/HipotenusaNoCuadrada_C2_8_162.lean}, l\'ineas 290--350 (Secci\'on~8.162), Honda, Tolima, Colombia, 2026.
+\bibitem{milo_demo} G. A. Rojas Avil\'es, \emph{Demostraci\'on Completa del Teorema \#1560 de MILO}, documento adjunto \path{Demostracion_Completa_Teorema_1560.pdf}, 2026.
+\end{thebibliography}
+
+\end{document}

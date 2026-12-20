@@ -1,0 +1,195 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\title{\textbf{Demostraci\'on Completa del Teorema \#1560 de MILO}\\[0.4em]
+\large Cotas estrictas en la franja $u < v < 2u$, salto $y \ge 5$, refinamiento sin $3 \nmid y$ y formas de norma en $\mathbb{Z}[\sqrt{2d}]$ para la hipotenusa no cuadrada en $c = 2$}
+\author{Guillermo Antonio Rojas Avil\'es\\
+Proyecto MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{20 de diciembre de 2026 (Honda, Tolima)}
+
+\begin{document}
+\maketitle
+
+\section{Introducci\'on y alcance del resultado}
+
+En el problema de los cuadrados m\'agicos $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas m\'agicas iguales a $3 E$ y primitividad), el Proyecto MILO cerr\'o los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) y desarrolla el cierre estructural del nivel triprimo $N_3$ ($\omega(E) = 3$). En la Secci\'on~8.162, el estudio de la hipotenusa no cuadrada $H = (u + \delta)^2 + \delta^2 = d y^2$ sobre un soporte compuesto impar $D = u v$ ($v = u + 2\delta$, $\delta > 0$ par) requiere acotar desde abajo $H$ en la franja $u < v < 2u$ y expresar $u$, $v$ y $D = u v$ mediante formas de norma de discriminante $8 d$ en $\mathbb{Z}[\sqrt{2d}]$.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#1560 (\path{hipotenusa_no_cuadrada_parametrizacion_norma_y_franja_c2_8_162}).}
+\begin{enumerate}
+\item Para todos $u, v, \delta, H, d, y \in \mathbb{N}$ con $0 < u$, $0 < \delta$, $u \equiv 1 \pmod 2$, $2 \mid \delta$, $v = u + 2\delta$, $v < 2u$, $H = (u + \delta)^2 + \delta^2$, $H = d y^2$, $y \equiv 1 \pmod 2$ y $3 \nmid y$:
+\begin{align*}
+\text{(a)}\;& 10\delta^2 + 6\delta + 1 \le H, \qquad\text{(b)}\; 53 \le H, \qquad\text{(c)}\; (y = 1 \implies 53 \le d), \\
+\text{(d)}\;& d < 53 \implies 5 \le y \land 25 d \le H, \\
+\text{(e)}\;& 4 \mid \delta \implies 185 \le H \land (y = 1 \implies 185 \le d) \land (d < 185 \implies 5 \le y \land 25 d \le H), \\
+\text{(f)}\;& d < 10\delta^2 + 6\delta + 1 \implies 5 \le y \land 25 d \le H.
+\end{align*}
+\item Para todos $a, b, s, t \in \mathbb{Z}$, con $d = a^2 + b^2$, $X = s^2 - t^2$, $Y = 2st$, $y = s^2 + t^2$, $u_\delta = aX - bY$, $\delta = bX + aY$, $u = u_\delta - \delta$ y $v = u_\delta + \delta$:
+\begin{align*}
+\text{(g)}\;& u_\delta^2 + \delta^2 = d y^2, &
+\text{(h)}\;& u^2 + v^2 = 2 d y^2, \\
+\text{(i)}\;& (a - b) u = \bigl((a - b) s - (a + b) t\bigr)^2 - 2 d t^2, &
+\text{(j)}\;& (a + b) v = \bigl((a + b) s + (a - b) t\bigr)^2 - 2 d t^2, \\
+\text{(k)}\;& v^2 - u^2 = 4 \delta u_\delta.
+\end{align*}
+\end{enumerate}
+
+\noindent\textbf{Motores estructurales incluidos en la verificaci\'on formal:}
+(i)~optimalidad exacta de las cotas $53$, $185$ y del salto $y = 5$, $25 d = H$ en $H = 125$ y $H = 1025$;
+(ii)~refinamiento estructural que elimina la hip\'otesis $3 \nmid y$ en las cotas fijas $53$ y $185$;
+(iii)~pruebas de necesidad de $v < 2u$ y de $3 \nmid y$ (en la cota cuadr\'atica) mediante testigos m\'inimos;
+(iv)~producto multiplicativo de normas en $\mathbb{Z}[\sqrt{2d}]$ para $D = u v$ e instanciaciones gaussianas expl\'icitas.
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+La demostraci\'on siguiente cierra de manera incondicional el Teorema~\#1560 y sus cuatro motores en Lean~4.36.0 y SymPy. Quedan abiertos el cierre completo de $N_3$ y la resoluci\'on global del problema $9/9$ para $\omega(E) \ge 4$.
+
+\section{Paso 1: Cota cuadr\'atica exacta en la franja $u < v < 2u$}
+
+Supongamos $u, v, \delta, H \in \mathbb{N}$ con $u > 0$, $\delta > 0$, $u$ impar, $2 \mid \delta$, $v = u + 2\delta$, $v < 2u$ y $H = (u + \delta)^2 + \delta^2$.
+
+\begin{enumerate}
+\item Sustituyendo $v = u + 2\delta$ en $v < 2u$ resulta $u + 2\delta < 2u$, es decir, $2\delta < u$.
+\item Como $2\delta$ es par y $u$ es impar, $u \ne 2\delta$ y la desigualdad estricta $u \ge 2\delta + 1$ se cumple autom\'aticamente. Sumando $\delta$ a ambos miembros se obtiene
+\[
+u + \delta \ge 3\delta + 1.
+\]
+\item Dado que $3\delta + 1 \ge 0$, la monoton\'ia de $x \mapsto x^2$ sobre $\mathbb{N}$ implica $(u + \delta)^2 \ge (3\delta + 1)^2$. Sumando $\delta^2$ y desarrollando algebraicamente:
+\[
+H = (u + \delta)^2 + \delta^2 \ge (3\delta + 1)^2 + \delta^2 = (9\delta^2 + 6\delta + 1) + \delta^2 = 10\delta^2 + 6\delta + 1.
+\]
+Esto demuestra (a).
+\item Puesto que $\delta > 0$ y $2 \mid \delta$, existe $m \in \mathbb{N}$ con $\delta = 2m$ y $m \ge 1$, por lo que $\delta \ge 2$ y $\delta^2 \ge 4$. Sustituyendo en (a):
+\[
+H \ge 10 \cdot 4 + 6 \cdot 2 + 1 = 40 + 12 + 1 = 53.
+\]
+Esto demuestra (b).
+\item Si adem\'as $4 \mid \delta$, existe $k \in \mathbb{N}$ con $\delta = 4k$ y $k \ge 1$, luego $\delta \ge 4$ y $\delta^2 \ge 16$. Sustituyendo en (a):
+\[
+H \ge 10 \cdot 16 + 6 \cdot 4 + 1 = 160 + 24 + 1 = 185.
+\]
+\end{enumerate}
+
+\section{Paso 2: Exclusi\'on de $y = 1$ y salto forzado $y \ge 5$, $H \ge 25 d$}
+
+Sea $B \in \mathbb{N}$ cualquier cota inferior certificada tal que $B \le H$, y supongamos $H = d y^2$, $y \equiv 1 \pmod 2$, $3 \nmid y$ y $d < B$.
+
+\begin{enumerate}
+\item Si $y = 0$, entonces $H = d \cdot 0^2 = 0$, contradiciendo $H \ge 53 > 0$.
+\item Si $y = 1$, entonces $H = d \cdot 1^2 = d < B \le H$, contradicci\'on. (En particular, la contraposici\'on demuestra inmediatamente $y = 1 \implies B \le d$, lo cual produce (c) con $B = 53$ y la parte $y = 1 \implies 185 \le d$ de (e) con $B = 185$.)
+\item Como $y \equiv 1 \pmod 2$, se excluyen $y = 2$ y $y = 4$.
+\item Como $3 \nmid y$, se excluye $y = 3$.
+\item Al quedar descartados todos los valores $y \in \{0, 1, 2, 3, 4\}$, necesariamente $y \ge 5$. Elevando al cuadrado, $y^2 \ge 25$, y multiplicando por $d \ge 0$ se concluye
+\[
+25 d \le d y^2 = H.
+\]
+\end{enumerate}
+Aplicando este lema general a $B = 53$, $B = 185$ (cuando $4 \mid \delta$) y $B = 10\delta^2 + 6\delta + 1$ se obtienen sin omisiones los incisos (d), (e) y (f) del Teorema~\#1560.
+
+\section{Paso 3: Derivaci\'on completa de las identidades gaussianas y de norma en $\mathbb{Z}[\sqrt{2d}]$}
+
+Sean $a, b, s, t \in \mathbb{Z}$ arbitrarios y pongamos $d = a^2 + b^2$, $X = s^2 - t^2$, $Y = 2st$, $y = s^2 + t^2$, $u_\delta = aX - bY$, $\delta = bX + aY$, $u = u_\delta - \delta$ y $v = u_\delta + \delta$.
+
+\begin{enumerate}
+\item \emph{Identidad de norma gaussiana (g):} Primero observamos que $X^2 + Y^2 = (s^2 - t^2)^2 + (2st)^2 = s^4 + 2s^2 t^2 + t^4 = (s^2 + t^2)^2 = y^2$. Por la identidad de Brahmagupta--Fibonacci:
+\begin{align*}
+u_\delta^2 + \delta^2 &= (aX - bY)^2 + (bX + aY)^2 \\
+&= (a^2 + b^2)(X^2 + Y^2) = d y^2.
+\end{align*}
+\item \emph{Identidad del paralelogramo (h) y diferencia de cuadrados (k):}
+\begin{align*}
+u^2 + v^2 &= (u_\delta - \delta)^2 + (u_\delta + \delta)^2 = 2(u_\delta^2 + \delta^2) = 2 d y^2, \\
+v^2 - u^2 &= (v - u)(v + u) = (2\delta)(2 u_\delta) = 4 \delta u_\delta.
+\end{align*}
+\item \emph{Forma de norma para $(a - b) u$ (inciso (i)):} Observamos primero que
+\[
+u = u_\delta - \delta = (a - b) X - (a + b) Y = (a - b)(s^2 - t^2) - 2(a + b) s t.
+\]
+Multiplicando por $(a - b)$ y completando el cuadrado respecto de $(a - b) s$:
+\begin{align*}
+(a - b) u &= (a - b)^2 s^2 - 2(a - b)(a + b) s t - (a - b)^2 t^2 \\
+&= \bigl((a - b) s - (a + b) t\bigr)^2 - (a + b)^2 t^2 - (a - b)^2 t^2 \\
+&= \bigl((a - b) s - (a + b) t\bigr)^2 - 2(a^2 + b^2) t^2 \\
+&= \bigl((a - b) s - (a + b) t\bigr)^2 - 2 d t^2.
+\end{align*}
+\item \emph{Forma de norma para $(a + b) v$ (inciso (j)):} De modo sim\'etrico,
+\[
+v = u_\delta + \delta = (a + b) X + (a - b) Y = (a + b)(s^2 - t^2) + 2(a - b) s t.
+\]
+Multiplicando por $(a + b)$ y completando el cuadrado respecto de $(a + b) s$:
+\begin{align*}
+(a + b) v &= (a + b)^2 s^2 + 2(a + b)(a - b) s t - (a + b)^2 t^2 \\
+&= \bigl((a + b) s + (a - b) t\bigr)^2 - (a - b)^2 t^2 - (a + b)^2 t^2 \\
+&= \bigl((a + b) s + (a - b) t\bigr)^2 - 2 d t^2.
+\end{align*}
+\item \emph{Producto multiplicativo en $\mathbb{Z}[\sqrt{2d}]$ para $D = u v$ (Motor~4):} Poniendo $A_1 = (a - b) s - (a + b) t$ y $A_2 = (a + b) s + (a - b) t$, la multiplicatividad de la norma en $\mathbb{Z}[\sqrt{2d}]$ entrega las dos expresiones equivalentes:
+\begin{align*}
+(a^2 - b^2)\, u v &= (A_1^2 - 2 d t^2)(A_2^2 - 2 d t^2) \\
+&= (A_1 A_2 + 2 d t^2)^2 - 2 d \bigl(t (A_1 + A_2)\bigr)^2 \\
+&= (A_1 A_2 - 2 d t^2)^2 - 2 d \bigl(t (A_1 - A_2)\bigr)^2.
+\end{align*}
+\end{enumerate}
+
+\section{Paso 4: Refinamiento estructural sin la hip\'otesis $3 \nmid y$ para $53$ y $185$}
+
+Demostramos ahora el Motor~2 (\path{refinamiento_sin_no3_para_53_y_185}): bajo las hip\'otesis del Paso~1 y $H = d y^2$ con $y$ impar (\emph{sin} asumir $3 \nmid y$), si $3 \mid y$ entonces $3 \mid \delta$ y $3 \mid u$.
+
+\begin{enumerate}
+\item Si $3 \mid y$, escribiendo $y = 3 k$ se tiene $H = 9 d k^2$, luego $H \equiv 0 \pmod 3$.
+\item Para todo $x \in \mathbb{N}$, $x^2 \bmod 3 \in \{0, 1\}$. Por consiguiente, $(u + \delta)^2 + \delta^2 \equiv 0 \pmod 3$ solo es posible cuando $(u + \delta)^2 \equiv 0 \pmod 3$ y $\delta^2 \equiv 0 \pmod 3$, lo cual fuerza $3 \mid \delta$ y $3 \mid (u + \delta)$, y en consecuencia $3 \mid u$.
+\item Combinando $2 \mid \delta$ y $3 \mid \delta$ resulta $6 \mid \delta$; como $\delta > 0$, se tiene $\delta \ge 6$.
+\item De $u \ge 2\delta + 1 \ge 13$, $u$ impar y $3 \mid u$ sigue que $u$ es m\'ultiplo impar de $3$ no menor que $13$, luego $u \ge 15$ y $u + \delta \ge 21$. As\'i:
+\[
+H = (u + \delta)^2 + \delta^2 \ge 21^2 + 6^2 = 477.
+\]
+Si $y = 3$, entonces $9 d = H \ge 477$, de donde $d \ge 53$, lo cual contradice $d < 53$. Por tanto $y \ne 3$ se deduce autom\'aticamente de $d < 53$, obteniendo $5 \le y \land 25 d \le H$ sin exigir $3 \nmid y$.
+\item Si adem\'as $4 \mid \delta$ y $y = 3$, entonces $4 \mid \delta$ y $3 \mid \delta$ implican $12 \mid \delta$, luego $\delta \ge 12$, $u \ge 2\delta + 1 \ge 25$, y al ser $u$ m\'ultiplo impar de $3$ resulta $u \ge 27$, $u + \delta \ge 39$ y
+\[
+H \ge 39^2 + 12^2 = 1521 + 144 = 1665 = 185 \cdot 9 \implies d \ge 185,
+\]
+lo cual contradice $d < 185$. Luego $y \ne 3$ y $5 \le y \land 25 d \le H$ tambi\'en se mantienen sin asumir $3 \nmid y$.
+\end{enumerate}
+
+\section{Paso 5: Optimalidad, necesidad de hip\'otesis y testigos verificados}
+
+\begin{enumerate}
+\item \emph{Saturaci\'on exacta de las cotas (Motor~1):}
+\begin{itemize}
+\item $(u, v, \delta, H, d, y) = (5, 9, 2, 53, 53, 1)$: $9 = 5 + 4 < 10$, $H = 7^2 + 2^2 = 53 = 10 \cdot 2^2 + 6 \cdot 2 + 1 = 53 \cdot 1^2$. Instanciaci\'on gaussiana: $(a, b, s, t) = (7, 2, 1, 0)$.
+\item $(u, v, \delta, H, d, y) = (9, 17, 4, 185, 185, 1)$: $4 \mid 4$, $17 = 9 + 8 < 18$, $H = 13^2 + 4^2 = 185 = 10 \cdot 4^2 + 6 \cdot 4 + 1 = 185 \cdot 1^2$. Instanciaci\'on gaussiana: $(a, b, s, t) = (13, 4, 1, 0)$.
+\item $(u, v, \delta, H, d, y) = (9, 13, 2, 125, 5, 5)$: $13 = 9 + 4 < 18$, $H = 11^2 + 2^2 = 125 = 5 \cdot 5^2$, con $d = 5 < 53$ y $25 d = 125 = H$. Instanciaci\'on gaussiana: $(a, b, s, t) = (1, 2, 2, -1)$, que da $d = 5$, $y = 5$, $X = 3$, $Y = -4$, $u_\delta = 11$, $\delta = 2$, $u = 9$, $v = 13$.
+\item $(u, v, \delta, H, d, y) = (23, 39, 8, 1025, 41, 5)$: $4 \mid 8$, $39 = 23 + 16 < 46$, $H = 31^2 + 8^2 = 1025 = 41 \cdot 5^2$, con $d = 41 < 185$ y $25 d = 1025 = H$.
+\end{itemize}
+\item \emph{Necesidad de hip\'otesis (Motor~3):}
+\begin{itemize}
+\item Sin la franja $v < 2u$: el testigo $(u, v, \delta, H, d, y) = (1, 5, 2, 13, 13, 1)$ cumple todas las dem\'as hip\'otesis ($v = 1 + 4 = 5$, $H = 3^2 + 2^2 = 13$), pero $v = 5 \ge 2 = 2u$ y $H = 13 < 53$.
+\item Sin $3 \nmid y$ en la cota cuadr\'atica (f): el testigo $(u, v, \delta, H, d, y) = (15, 27, 6, 477, 53, 3)$ est\'a dentro de la franja ($15 < 27 < 30$), cumple $H = 21^2 + 6^2 = 477 = 53 \cdot 3^2$ y $d = 53 < 397 = 10 \cdot 6^2 + 6 \cdot 6 + 1$, pero $y = 3 < 5$ y $25 d = 1325 > 477 = H$.
+\end{itemize}
+\end{enumerate}
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+La demostraci\'on anterior est\'a certificada sin omisiones en dos archivos Lean~4.36.0 + Mathlib compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+\item \path{Teorema1560HipotenusaNoCuadrada.lean}: contiene el extracto exacto del Teorema~\#1560 (\path{hipotenusa_no_cuadrada_parametrizacion_norma_y_franja_c2_8_162}), con axiomas \path{[propext, Classical.choice, Quot.sound]}.
+\item \path{Teorema1560HipotenusaNoCuadradaVerificado.lean}: contiene los cuatro motores estructurales (\path{optimalidad_cotas_53_y_185_y_salto_y5}, \path{refinamiento_sin_no3_para_53_y_185}, \path{necesidad_hipotesis_teorema_1560}, \path{producto_normas_Zsqrt2d_y_testigos_gaussianos_1560}) y el \path{teorema_1560_maestro}, todos con \path{EXIT_CODE = 0}, $0$ \path{sorry}, $0$ \path{sorryAx}, sin \path{native_decide} y exclusivamente sobre axiomas est\'andar.
+\end{itemize}
+
+\noindent\textbf{Cierre de alcance.} Quedan certificados todos los enunciados del Teorema~\#1560 y sus extensiones en la rama $c = 2$ de la hipotenusa no cuadrada. El cierre global de $N_3$ y la existencia o imposibilidad de un cuadrado m\'agico $9/9$ con $\omega(E) \ge 4$ permanecen abiertos.
+
+\end{document}
